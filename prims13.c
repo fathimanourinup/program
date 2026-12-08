@@ -1,71 +1,70 @@
+#include <stdio.h>
 
-#include<stdio.h>
-#include<stdlib.h>
-#include<string.h>
-#include<stdbool.h>
+#define MAX 20
+#define INF 999
 
-#define INF 9999999
-// number of vertices in graph
-#define V 5
+int main()
+{
+    int cost[MAX][MAX];
+    int visited[MAX] = {0};
+    int n, i, j;
+    int min, u, v;
+    int edges = 0, minCost = 0;
 
-// create a 2d array of size 5x5
-// for adjacency matrix to represent graph
-int G[V][V] = {
-    {0, 9, 75, 0, 0},
-    {9, 0, 95, 19, 42},
-    {75, 95, 0, 51, 66},
-    {0, 19, 51, 0, 31},
-    {0, 42, 66, 31, 0}
-};
+    printf("Enter the number of vertices: ");
+    scanf("%d", &n);
 
-int main() {
-    int no_edge; // number of edge
+    printf("Enter the adjacency matrix:\n");
 
-    // create an array to track selected vertex
-    // selected will become true otherwise false
-    int selected[V];
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &cost[i][j]);
 
-    // set selected false initially
-    memset(selected, false, sizeof(selected));
+            if(cost[i][j] == 0)
+                cost[i][j] = INF;
+        }
+    }
 
-    // set number of edge to 0
-    no_edge = 0;
+    visited[0] = 1;
 
-    // choose 0th vertex and make it true
-    selected[0] = true;
+    printf("\nEdges in Minimum Spanning Tree:\n");
 
-    int x; // row number
-    int y; // col number
+    while(edges < n - 1)
+    {
+        min = INF;
 
-    // print for edge and weight
-    printf("Edge : Weight\n");
-
-    while (no_edge < V - 1) {
-
-        int min = INF;
-        x = 0;
-        y = 0;
-
-        for (int i = 0; i < V; i++) {
-            if (selected[i]) {
-                for (int j = 0; j < V; j++) {
-                    if (!selected[j] && G[i][j]) {
-                        // not in selected and there is an edge
-                        if (min > G[i][j]) {
-                            min = G[i][j];
-                            x = i;
-                            y = j;
-                        }
+        for(i = 0; i < n; i++)
+        {
+            if(visited[i])
+            {
+                for(j = 0; j < n; j++)
+                {
+                    if(!visited[j] && cost[i][j] < min)
+                    {
+                        min = cost[i][j];
+                        u = i;
+                        v = j;
                     }
                 }
             }
         }
 
-        printf("%d - %d : %d\n", x, y, G[x][y]);
+        if(min == INF)
+        {
+            printf("Graph is not connected!\n");
+            return 0;
+        }
 
-        selected[y] = true;
-        no_edge++;
+        printf("%d - %d : %d\n", u + 1, v + 1, min);
+
+        minCost += min;
+        visited[v] = 1;
+        edges++;
     }
+
+    printf("\nMinimum cost = %d\n", minCost);
 
     return 0;
 }
